@@ -185,7 +185,7 @@ def decide(read):
         platform = "ch32l103"
     else:
         raise ValueError("Unknown platform identity: %s" % marker.hex())
-    target = (1, 4, 2) if platform == "fm33lc0x" else (1, 4, 3)
+    target = (1, 4, 4)
     if mode != 0x0f:
         if platform != "ch32l103":
             raise ValueError("Unexpected FM identity in bootloader mode.")
@@ -386,7 +386,7 @@ main() {
     local arch='' deb='' tool_file installed_tool asset tool_version=2.4.5
     local package_version="$tool_version-1" expected_version="pisugar-programmer $tool_version"
     local release="https://cdn.pisugar.com/release/PiSugar3Firmware/programmer/v$tool_version"
-    local ota_sha=f098d458b04e1294d3f78813d4686f10511ffe09e75cea1fb0349ff9a88d5c6d
+    local ota_sha=4cb2759cedde8961126444d9b74ee9f235a68ba2eee8deb0b19a6ce6921b7c7c
     if (( $# == 1 )) && [[ "$1" == --check || "$1" == --install-only || "$1" == --wait-reset ]]; then
         mode=${1#--}
     elif (( $# )); then
@@ -397,7 +397,7 @@ main() {
         echo 'Run the installation with sudo.' >&2
         return 1
     fi
-    ota_url=https://cdn.pisugar.com/release/PiSugar3Firmware/combine/v1.4.3/pisugar-3-ota.zip
+    ota_url=https://cdn.pisugar.com/release/PiSugar3Firmware/combine/v1.4.4/pisugar-3-ota.zip
 
     umask 077
     work=''
@@ -472,7 +472,7 @@ main() {
         return 1
     fi
     if [[ "$mode" != install-only ]]; then
-        download "$ota_url" "$work/pisugar-3-ota.zip" "$ota_sha" 27807
+        download "$ota_url" "$work/pisugar-3-ota.zip" "$ota_sha" 30671
         step 'Validating both firmware images in the OTA package'
         "$tool_file" --check "$work/pisugar-3-ota.zip"
     fi

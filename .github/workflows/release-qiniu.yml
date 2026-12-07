@@ -10,6 +10,16 @@ on:
         required: true
         default: v2.4.0
         type: string
+      phase:
+        description: Stage v1.4.4 files or promote the verified public updater
+        required: true
+        default: stage
+        type: choice
+        options: [stage, promote]
+      ota_base64:
+        description: Base64 of the v1.4.4 OTA Release ZIP (stage only)
+        required: false
+        type: string
 
 jobs:
   upload-qiniu:
@@ -74,7 +84,7 @@ jobs:
 
   refresh-cdn:
     name: Refresh and verify published CDN assets
-    if: ${{ github.event_name == 'workflow_dispatch' && !startsWith(inputs.tag, 'pisugar-programmer-v') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.4-cdn' && !startsWith(inputs.tag, 'pisugar-programmer-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -104,7 +114,7 @@ jobs:
           bash ../scripts/verify-release-cdn.sh "$version" scripts/pisugar-power-manager.sh
 
   sync-programmer:
-    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.tag, 'pisugar-programmer-v') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.4-cdn' && startsWith(inputs.tag, 'pisugar-programmer-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,3 +128,24 @@ jobs:
           QINIU_AK: ${{ secrets.QINIU_AK }}
           QINIU_SK: ${{ secrets.QINIU_SK }}
         run: bash scripts/sync-programmer-cdn.sh
+
+  deploy-firmware-v144:
+    name: Deploy the PiSugar 3 v1.4.4 OTA
+    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'PiSugar/pisugar-power-manager-rs' && github.ref == 'refs/heads/codex/firmware-v1.4.4-cdn' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: pisugar-3-firmware-v1.4.4-cdn
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish and verify v1.4.4 CDN files
+        env:
+          DEPLOY_PHASE: ${{ inputs.phase }}
+          QINIU_BUCKET: ${{ secrets.QINIU_BUCKET }}
+          QINIU_AK: ${{ secrets.QINIU_AK }}
+          QINIU_SK: ${{ secrets.QINIU_SK }}
+        run: bash scripts/deploy-firmware-v1.4.4-cdn.sh
