@@ -17,7 +17,7 @@
     "less-loader": "^5.0.0",
     "moment": "^2.31.0",
     "vue": "^2.5.2",
-    "vue-i18n": "^8.28.2",
+    "vue-i18n": "^11.4.22",
     "vue-native-websocket": "^2.0.13"
   },
   "devDependencies": {
