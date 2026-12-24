@@ -6,18 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Published stable release tag to refresh and verify
+        description: PiSugar 3 firmware version for this deployment branch
         required: true
-        default: v2.4.0
+        default: v1.4.5
         type: string
       phase:
-        description: Stage v1.4.4 files or promote the verified public updater
+        description: Stage v1.4.5 files or promote the verified public updater
         required: true
         default: stage
         type: choice
         options: [stage, promote]
       ota_base64:
-        description: Base64 of the v1.4.4 OTA Release ZIP (stage only)
+        description: Base64 of the v1.4.5 OTA Release ZIP (stage only)
         required: false
         type: string
 
@@ -84,7 +84,7 @@ jobs:
 
   refresh-cdn:
     name: Refresh and verify published CDN assets
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.4-cdn' && !startsWith(inputs.tag, 'pisugar-programmer-v') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.5-cdn' && !startsWith(inputs.tag, 'pisugar-programmer-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,7 +114,7 @@ jobs:
           bash ../scripts/verify-release-cdn.sh "$version" scripts/pisugar-power-manager.sh
 
   sync-programmer:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.4-cdn' && startsWith(inputs.tag, 'pisugar-programmer-v') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/codex/firmware-v1.4.5-cdn' && startsWith(inputs.tag, 'pisugar-programmer-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -129,23 +129,23 @@ jobs:
           QINIU_SK: ${{ secrets.QINIU_SK }}
         run: bash scripts/sync-programmer-cdn.sh
 
-  deploy-firmware-v144:
-    name: Deploy the PiSugar 3 v1.4.4 OTA
-    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'PiSugar/pisugar-power-manager-rs' && github.ref == 'refs/heads/codex/firmware-v1.4.4-cdn' }}
+  deploy-firmware-v145:
+    name: Deploy the PiSugar 3 v1.4.5 OTA
+    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'PiSugar/pisugar-power-manager-rs' && github.ref == 'refs/heads/codex/firmware-v1.4.5-cdn' && inputs.tag == 'v1.4.5' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
     concurrency:
-      group: pisugar-3-firmware-v1.4.4-cdn
+      group: pisugar-3-firmware-cdn
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Publish and verify v1.4.4 CDN files
+      - name: Publish and verify v1.4.5 CDN files
         env:
           DEPLOY_PHASE: ${{ inputs.phase }}
           QINIU_BUCKET: ${{ secrets.QINIU_BUCKET }}
           QINIU_AK: ${{ secrets.QINIU_AK }}
           QINIU_SK: ${{ secrets.QINIU_SK }}
-        run: bash scripts/deploy-firmware-v1.4.4-cdn.sh
+        run: bash scripts/deploy-firmware-v1.4.5-cdn.sh
