@@ -187,8 +187,9 @@ def decide(read):
         raise ValueError("Unknown platform identity: %s" % marker.hex())
     target = (1, 4, 5)
     if mode != 0x0f:
-        if platform != "ch32l103":
-            raise ValueError("Unexpected FM identity in bootloader mode.")
+        # Both marked writers identify the MCU, but neither exposes an app
+        # version. Only an exact PSID reaches here. The legacy FM case above
+        # remains limited to 03 F0 and two successful all-zero marker reads.
         stage = "bootloader" if mode == 0xf0 else "bootapp"
         print("%s %s: installed application version unavailable; package v%d.%d.%d" %
               ((platform, stage) + target), file=sys.stderr)

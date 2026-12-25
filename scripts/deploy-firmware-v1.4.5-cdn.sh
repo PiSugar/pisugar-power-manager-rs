@@ -10,8 +10,8 @@ fi
 
 readonly CDN=https://cdn.pisugar.com
 readonly OTA_SHA=b193d57f63fb0ec64649822673564cab969469eb596d7c578391b9f0a667e83f
-readonly UPDATER_SHA=f8d2f944f250e26a5d406c5d424d4cb9073dfa7e66d54a83e4d09e7c59613f2c
-readonly PREVIOUS_UPDATER_SHA=c14f83a82b15debde6585c2ca4c74f1f50bb5d6f3a494e9f7c8c59691efa2c90
+readonly UPDATER_SHA=a919d6f6b5b0f1162453d06c875daa2567615040a674e0d3ad3e55795a07e2dd
+readonly PREVIOUS_UPDATER_SHA=f8d2f944f250e26a5d406c5d424d4cb9073dfa7e66d54a83e4d09e7c59613f2c
 readonly VERSION_DIR=release/PiSugar3Firmware/combine/v1.4.5
 readonly OTA_KEY="$VERSION_DIR/pisugar-3-ota.zip"
 readonly FM_KEY="$VERSION_DIR/pisugar-3-fm33lc0x-application.bin"
