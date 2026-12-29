@@ -484,7 +484,8 @@ impl PiSugarCore {
     }
 
     pub fn write_alarm(&self, t: RTCRawTime, weekday_repeat: u8) -> Result<()> {
-        if self.config.auto_power_on == Some(true) {
+        // PiSugar 3 has a separate power-restore control.
+        if self.model != Model::PiSugar_3 && self.config.auto_power_on == Some(true) {
             return Err(Error::Other(
                 "auto_power_on is in conflict with alarm function".to_string(),
             ));
@@ -724,7 +725,50 @@ pub async fn get_ntp_datetime() -> Result<DateTime<Utc>> {
 
 #[cfg(test)]
 mod tests {
-    use super::PiSugarConfig;
+    use super::{Model, PiSugarConfig, PiSugarCore, RTCRawTime};
+    use std::time::Instant;
+
+    #[test]
+    fn write_alarm_only_conflicts_with_auto_power_on_for_pisugar2() {
+        let models = [
+            (Model::PiSugar_2_4LEDs, true),
+            (Model::PiSugar_2_2LEDs, true),
+            (Model::PiSugar_2_Pro, true),
+            (Model::PiSugar_3, false),
+        ];
+        for (model, shares_alarm) in models {
+            for auto_power_on in [Some(true), Some(false), None] {
+                // Leave the RTC disconnected to observe the guard without opening a bus.
+                let core = PiSugarCore {
+                    config_path: None,
+                    config: PiSugarConfig {
+                        auto_power_on,
+                        ..PiSugarConfig::default()
+                    },
+                    model,
+                    battery: None,
+                    battery_full_at: None,
+                    rtc: None,
+                    poll_check_at: Instant::now(),
+                    rtc_sync_at: Instant::now(),
+                };
+                let expected = if shares_alarm && auto_power_on == Some(true) {
+                    "auto_power_on is in conflict with alarm function"
+                } else {
+                    "I2C not connected"
+                };
+                let time = RTCRawTime::from_dec([5, 4, 3, 2, 1, 1, 26]);
+                let error = core.write_alarm(time, 0x7f).unwrap_err();
+                assert_eq!(
+                    error.to_string(),
+                    expected,
+                    "{:?}, {:?}",
+                    model,
+                    auto_power_on
+                );
+            }
+        }
+    }
 
     #[test]
     fn test_config() {
