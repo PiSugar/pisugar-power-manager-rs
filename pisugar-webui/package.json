@@ -11,7 +11,7 @@
     "build": "node build/build.js"
   },
   "dependencies": {
-    "axios": "^0.21.2",
+    "axios": "^0.36.0",
     "element-ui": "^2.11.1",
     "less": "^3.9.0",
     "less-loader": "^5.0.0",
